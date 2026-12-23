@@ -1,0 +1,352 @@
+package com.example.virtualhuman.world
+
+import com.example.virtualhuman.model.BehaviorIntent
+import com.example.virtualhuman.model.LearningMode
+import com.example.virtualhuman.model.SimulatedEmotion
+
+enum class EnvironmentCategory(val label: String) {
+    VIRTUAL_HOME("Virtual Home"),
+    PROFESSIONAL("Professional"),
+}
+
+enum class PropShape {
+    DESK,
+    CHAIR,
+    SOFA,
+    DOOR,
+    BOOKSHELF,
+    LAPTOP,
+    COFFEE_CUP,
+    NOTEBOOK,
+    WHITEBOARD,
+    STAGE_PODIUM,
+    BED,
+    VANITY_MIRROR,
+    SCREEN_DISPLAY,
+}
+
+data class Vec3(val x: Float, val y: Float, val z: Float)
+
+data class RoomObject(
+    val id: String,
+    val label: String,
+    val shape: PropShape,
+    val position: Vec3,
+    val size: Vec3,
+    val colorHex: String,
+    val isSittable: Boolean = false,
+    val isPickable: Boolean = false,
+    val isDoor: Boolean = false,
+    val interactionPrompt: String,
+    val standAnchor: Vec3,
+    val faceYawDeg: Float = 0f,
+)
+
+data class VirtualRoom(
+    val id: String,
+    val name: String,
+    val category: EnvironmentCategory,
+    val learningFocus: String,
+    val recommendedMode: LearningMode,
+    val floorColorHex: String,
+    val wallColorHex: String,
+    val accentColorHex: String,
+    val defaultAnchor: Vec3,
+    val objects: List<RoomObject>,
+)
+
+object VirtualWorldCatalog {
+    val rooms: List<VirtualRoom> = listOf(
+        // --- 6 VIRTUAL HOME ROOMS ---
+        VirtualRoom(
+            id = "home_entrance",
+            name = "Home Entrance",
+            category = EnvironmentCategory.VIRTUAL_HOME,
+            learningFocus = "Warm greetings, welcoming guests & confident introductions",
+            recommendedMode = LearningMode.DAILY_LIFE_ENGLISH,
+            floorColorHex = "#D8CFC2",
+            wallColorHex = "#243247",
+            accentColorHex = "#2DD4BF",
+            defaultAnchor = Vec3(0f, 0f, 0.35f),
+            objects = listOf(
+                RoomObject("front_door", "Front Door", PropShape.DOOR, Vec3(-1.35f, 1.05f, -1.65f), Vec3(0.9f, 2.1f, 0.14f), "#7C4A2D", isDoor = true, interactionPrompt = "Practice welcoming guests at the front door.", standAnchor = Vec3(-0.9f, 0f, -0.95f), faceYawDeg = -25f),
+                RoomObject("shoe_bench", "Welcome Bench", PropShape.CHAIR, Vec3(1.1f, 0.25f, -1.2f), Vec3(0.9f, 0.48f, 0.46f), "#5C4738", isSittable = true, interactionPrompt = "Sit comfortably and start a friendly greeting.", standAnchor = Vec3(0.9f, 0f, -0.55f), faceYawDeg = 18f),
+                RoomObject("hall_mirror", "Posture Mirror", PropShape.VANITY_MIRROR, Vec3(1.45f, 1.25f, -0.35f), Vec3(0.12f, 1.35f, 0.75f), "#93C5FD", interactionPrompt = "Check shoulder alignment before stepping out.", standAnchor = Vec3(0.75f, 0f, -0.2f), faceYawDeg = 60f),
+            ),
+        ),
+        VirtualRoom(
+            id = "study_room",
+            name = "Study Room",
+            category = EnvironmentCategory.VIRTUAL_HOME,
+            learningFocus = "Guided vocabulary, grammar, interview notes & reading practice",
+            recommendedMode = LearningMode.FREE_CONVERSATION,
+            floorColorHex = "#C9B99F",
+            wallColorHex = "#1E293B",
+            accentColorHex = "#38BDF8",
+            defaultAnchor = Vec3(0f, 0f, 0.35f),
+            objects = listOf(
+                RoomObject("study_desk", "Study Desk", PropShape.DESK, Vec3(-0.95f, 0.38f, -1.05f), Vec3(1.55f, 0.76f, 0.75f), "#6D4C3D", interactionPrompt = "Review communication notes at the study desk.", standAnchor = Vec3(-0.35f, 0f, -0.25f), faceYawDeg = -22f),
+                RoomObject("study_chair", "Study Chair", PropShape.CHAIR, Vec3(-0.95f, 0.26f, -0.25f), Vec3(0.55f, 0.52f, 0.55f), "#334155", isSittable = true, interactionPrompt = "Sit at the study desk for focused learning.", standAnchor = Vec3(-0.95f, 0f, -0.15f), faceYawDeg = 180f),
+                RoomObject("study_laptop", "Study Laptop", PropShape.LAPTOP, Vec3(-1.05f, 0.84f, -1.05f), Vec3(0.42f, 0.24f, 0.30f), "#CBD5E1", interactionPrompt = "Open today's communication prompt on the laptop.", standAnchor = Vec3(-0.45f, 0f, -0.3f), faceYawDeg = -28f),
+                RoomObject("study_notebook", "Notebook", PropShape.NOTEBOOK, Vec3(-0.45f, 0.79f, -0.95f), Vec3(0.24f, 0.05f, 0.30f), "#F59E0B", isPickable = true, interactionPrompt = "Pick up the notebook to organize 3 speaking points.", standAnchor = Vec3(-0.35f, 0f, -0.35f), faceYawDeg = -10f),
+                RoomObject("bookshelf", "Bookshelf", PropShape.BOOKSHELF, Vec3(1.45f, 1.05f, -1.35f), Vec3(0.95f, 2.0f, 0.42f), "#523A28", interactionPrompt = "Browse speaking & vocabulary guides on the shelf.", standAnchor = Vec3(0.85f, 0f, -0.8f), faceYawDeg = 35f),
+                RoomObject("study_door", "Hall Door", PropShape.DOOR, Vec3(1.85f, 1.05f, 0.25f), Vec3(0.14f, 2.1f, 0.88f), "#7C4A2D", isDoor = true, interactionPrompt = "Open the door to transition rooms.", standAnchor = Vec3(1.25f, 0f, 0.25f), faceYawDeg = 90f),
+            ),
+        ),
+        VirtualRoom(
+            id = "bedroom",
+            name = "Bedroom",
+            category = EnvironmentCategory.VIRTUAL_HOME,
+            learningFocus = "Morning routine English, self-reflection & evening planning",
+            recommendedMode = LearningMode.DAILY_LIFE_ENGLISH,
+            floorColorHex = "#D2C6B8",
+            wallColorHex = "#282F44",
+            accentColorHex = "#A5B4FC",
+            defaultAnchor = Vec3(0f, 0f, 0.45f),
+            objects = listOf(
+                RoomObject("bedroom_bed", "Bed", PropShape.BED, Vec3(-1.05f, 0.30f, -1.15f), Vec3(1.45f, 0.58f, 1.75f), "#475569", isSittable = true, interactionPrompt = "Review morning goals or evening reflection calmly.", standAnchor = Vec3(0.15f, 0f, -0.65f), faceYawDeg = -55f),
+                RoomObject("wardrobe_mirror", "Dressing Mirror", PropShape.VANITY_MIRROR, Vec3(1.35f, 1.15f, -1.05f), Vec3(0.75f, 1.65f, 0.14f), "#93C5FD", interactionPrompt = "Practice confident posture and appearance check.", standAnchor = Vec3(0.95f, 0f, -0.45f), faceYawDeg = 22f),
+                RoomObject("journal_book", "Reflection Journal", PropShape.NOTEBOOK, Vec3(0.45f, 0.56f, -1.45f), Vec3(0.24f, 0.05f, 0.28f), "#F472B6", isPickable = true, interactionPrompt = "Hold the journal to summarize today's wins.", standAnchor = Vec3(0.35f, 0f, -0.85f), faceYawDeg = 8f),
+            ),
+        ),
+        VirtualRoom(
+            id = "bathroom",
+            name = "Bathroom",
+            category = EnvironmentCategory.VIRTUAL_HOME,
+            learningFocus = "Daily grooming vocabulary, breathing warmups & posture cues",
+            recommendedMode = LearningMode.DAILY_LIFE_ENGLISH,
+            floorColorHex = "#CBD5E1",
+            wallColorHex = "#1E3A4C",
+            accentColorHex = "#5EEAD4",
+            defaultAnchor = Vec3(0f, 0f, 0.35f),
+            objects = listOf(
+                RoomObject("vanity_counter", "Sink Vanity", PropShape.DESK, Vec3(-0.85f, 0.42f, -1.3f), Vec3(1.35f, 0.82f, 0.62f), "#E2E8F0", interactionPrompt = "Practice vocal warmup phrases in front of the vanity.", standAnchor = Vec3(-0.55f, 0f, -0.55f), faceYawDeg = -18f),
+                RoomObject("vanity_mirror", "Vanity Mirror", PropShape.VANITY_MIRROR, Vec3(-0.85f, 1.32f, -1.55f), Vec3(1.1f, 0.85f, 0.1f), "#BAE6FD", interactionPrompt = "Check relaxed jaw & steady eye level before speaking.", standAnchor = Vec3(-0.65f, 0f, -0.65f), faceYawDeg = -10f),
+            ),
+        ),
+        VirtualRoom(
+            id = "living_room",
+            name = "Living Room",
+            category = EnvironmentCategory.VIRTUAL_HOME,
+            learningFocus = "Casual storytelling, active listening & polite small talk",
+            recommendedMode = LearningMode.FREE_CONVERSATION,
+            floorColorHex = "#D6C5AE",
+            wallColorHex = "#24303C",
+            accentColorHex = "#FBBF24",
+            defaultAnchor = Vec3(0.1f, 0f, 0.4f),
+            objects = listOf(
+                RoomObject("living_sofa", "Living Sofa", PropShape.SOFA, Vec3(-0.95f, 0.34f, -1.05f), Vec3(1.75f, 0.72f, 0.82f), "#0F766E", isSittable = true, interactionPrompt = "Sit on the sofa for relaxed storytelling conversation.", standAnchor = Vec3(-0.35f, 0f, -0.15f), faceYawDeg = 0f),
+                RoomObject("coffee_table", "Coffee Table", PropShape.DESK, Vec3(0.15f, 0.22f, -0.25f), Vec3(1.05f, 0.44f, 0.62f), "#78533A", interactionPrompt = "Gather around the table for casual dialogue.", standAnchor = Vec3(0.15f, 0f, 0.45f), faceYawDeg = 0f),
+                RoomObject("living_tv", "Smart TV Display", PropShape.SCREEN_DISPLAY, Vec3(1.45f, 1.15f, -1.15f), Vec3(0.16f, 0.88f, 1.45f), "#0EA5E9", interactionPrompt = "Review recorded communication highlights.", standAnchor = Vec3(0.75f, 0f, -0.45f), faceYawDeg = 45f),
+            ),
+        ),
+        VirtualRoom(
+            id = "kitchen",
+            name = "Kitchen",
+            category = EnvironmentCategory.VIRTUAL_HOME,
+            learningFocus = "Everyday verbs, coffee hospitality & conversational phrasing",
+            recommendedMode = LearningMode.DAILY_LIFE_ENGLISH,
+            floorColorHex = "#CBD5E1",
+            wallColorHex = "#293548",
+            accentColorHex = "#F59E0B",
+            defaultAnchor = Vec3(0f, 0f, 0.4f),
+            objects = listOf(
+                RoomObject("kitchen_island", "Kitchen Counter", PropShape.DESK, Vec3(-0.65f, 0.45f, -1.0f), Vec3(1.65f, 0.88f, 0.75f), "#475569", interactionPrompt = "Prepare tea/coffee and practice everyday conversation.", standAnchor = Vec3(-0.2f, 0f, -0.15f), faceYawDeg = -15f),
+                RoomObject("coffee_cup", "Coffee Mug", PropShape.COFFEE_CUP, Vec3(-0.45f, 0.96f, -0.85f), Vec3(0.14f, 0.16f, 0.14f), "#F59E0B", isPickable = true, interactionPrompt = "Pick up the coffee mug during your morning break chat.", standAnchor = Vec3(-0.35f, 0f, -0.25f), faceYawDeg = -12f),
+                RoomObject("kitchen_stool", "Breakfast Stool", PropShape.CHAIR, Vec3(0.65f, 0.30f, -0.95f), Vec3(0.48f, 0.60f, 0.48f), "#64748B", isSittable = true, interactionPrompt = "Sit at the breakfast bar for morning conversation.", standAnchor = Vec3(0.65f, 0f, -0.35f), faceYawDeg = 0f),
+            ),
+        ),
+
+        // --- 12 PROFESSIONAL ENVIRONMENTS ---
+        VirtualRoom(
+            id = "interview_room",
+            name = "Interview Room",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Executive interviews, STAR answers & composed seated posture",
+            recommendedMode = LearningMode.INTERVIEW_PREP,
+            floorColorHex = "#B8C0CC",
+            wallColorHex = "#1A2538",
+            accentColorHex = "#2DD4BF",
+            defaultAnchor = Vec3(0f, 0f, 0.15f),
+            objects = listOf(
+                RoomObject("interview_table", "Interview Table", PropShape.DESK, Vec3(0f, 0.38f, -0.55f), Vec3(1.75f, 0.74f, 0.82f), "#4B3B31", interactionPrompt = "Practice structured interview responses across the table.", standAnchor = Vec3(0f, 0f, 0.25f), faceYawDeg = 0f),
+                RoomObject("interview_chair", "Candidate Chair", PropShape.CHAIR, Vec3(0f, 0.26f, -1.15f), Vec3(0.58f, 0.52f, 0.58f), "#1E293B", isSittable = true, interactionPrompt = "Sit upright in the interview chair with relaxed shoulders.", standAnchor = Vec3(0f, 0f, -1.0f), faceYawDeg = 0f),
+                RoomObject("interview_laptop", "Briefing Laptop", PropShape.LAPTOP, Vec3(-0.35f, 0.82f, -0.55f), Vec3(0.42f, 0.22f, 0.30f), "#CBD5E1", interactionPrompt = "Review the candidate prompt and key questions.", standAnchor = Vec3(-0.25f, 0f, 0.25f), faceYawDeg = -10f),
+                RoomObject("interview_notes", "Scorecard Pad", PropShape.NOTEBOOK, Vec3(0.45f, 0.78f, -0.45f), Vec3(0.24f, 0.04f, 0.30f), "#38BDF8", isPickable = true, interactionPrompt = "Hold the scorecard pad to check STAR structure.", standAnchor = Vec3(0.35f, 0f, 0.25f), faceYawDeg = 10f),
+            ),
+        ),
+        VirtualRoom(
+            id = "conference_room",
+            name = "Conference Room",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Stakeholder alignment, negotiation & polite disagreement",
+            recommendedMode = LearningMode.INTERVIEW_PREP,
+            floorColorHex = "#94A3B8",
+            wallColorHex = "#1E293B",
+            accentColorHex = "#F59E0B",
+            defaultAnchor = Vec3(0.1f, 0f, 0.2f),
+            objects = listOf(
+                RoomObject("board_table", "Boardroom Table", PropShape.DESK, Vec3(-0.15f, 0.38f, -0.75f), Vec3(2.2f, 0.75f, 0.95f), "#5C4332", interactionPrompt = "Present a crisp 3-point executive update.", standAnchor = Vec3(0f, 0f, 0.15f), faceYawDeg = 0f),
+                RoomObject("board_screen", "Strategy Display", PropShape.SCREEN_DISPLAY, Vec3(0f, 1.35f, -1.8f), Vec3(1.9f, 1.05f, 0.12f), "#0EA5E9", interactionPrompt = "Point toward KPI slides on the conference display.", standAnchor = Vec3(0.55f, 0f, -0.95f), faceYawDeg = -22f),
+                RoomObject("exec_chair", "Board Chair", PropShape.CHAIR, Vec3(-0.9f, 0.26f, -0.65f), Vec3(0.56f, 0.52f, 0.56f), "#334155", isSittable = true, interactionPrompt = "Take an attentive boardroom seat.", standAnchor = Vec3(-0.9f, 0f, -0.25f), faceYawDeg = 35f),
+            ),
+        ),
+        VirtualRoom(
+            id = "presentation_auditorium",
+            name = "Presentation Auditorium",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Keynote openings, audience eye-scans & stage confidence",
+            recommendedMode = LearningMode.PRESENTATION_COACH,
+            floorColorHex = "#334155",
+            wallColorHex = "#111827",
+            accentColorHex = "#F59E0B",
+            defaultAnchor = Vec3(0f, 0f, 0.15f),
+            objects = listOf(
+                RoomObject("stage_podium", "Speaker Podium", PropShape.STAGE_PODIUM, Vec3(-0.75f, 0.56f, -0.35f), Vec3(0.65f, 1.12f, 0.52f), "#78350F", interactionPrompt = "Deliver an opening hook from behind the podium.", standAnchor = Vec3(-0.45f, 0f, 0.1f), faceYawDeg = 10f),
+                RoomObject("keynote_screen", "Keynote Screen", PropShape.SCREEN_DISPLAY, Vec3(0.35f, 1.45f, -1.75f), Vec3(2.3f, 1.25f, 0.14f), "#14B8A6", interactionPrompt = "Gesture toward the keynote visual slide.", standAnchor = Vec3(-0.25f, 0f, -0.75f), faceYawDeg = 20f),
+            ),
+        ),
+        VirtualRoom(
+            id = "virtual_classroom",
+            name = "Virtual Classroom",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Structured lesson delivery, whiteboard points & Q&A facilitation",
+            recommendedMode = LearningMode.BODY_LANGUAGE_ACADEMY,
+            floorColorHex = "#C2B9A7",
+            wallColorHex = "#1F2A3E",
+            accentColorHex = "#10B981",
+            defaultAnchor = Vec3(0f, 0f, 0.25f),
+            objects = listOf(
+                RoomObject("class_whiteboard", "Whiteboard", PropShape.WHITEBOARD, Vec3(-0.25f, 1.38f, -1.75f), Vec3(2.15f, 1.15f, 0.12f), "#F8FAFC", interactionPrompt = "Walk to the whiteboard and count 3 key takeaways.", standAnchor = Vec3(0.45f, 0f, -0.85f), faceYawDeg = -18f),
+                RoomObject("teacher_desk", "Instructor Desk", PropShape.DESK, Vec3(1.1f, 0.38f, -0.75f), Vec3(1.15f, 0.74f, 0.65f), "#6D4C3D", interactionPrompt = "Organize lesson flashcards on the desk.", standAnchor = Vec3(0.75f, 0f, -0.1f), faceYawDeg = 25f),
+            ),
+        ),
+        VirtualRoom(
+            id = "data_analytics_office",
+            name = "Data Analytics Office",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Explaining metrics clearly without jargon & executive summaries",
+            recommendedMode = LearningMode.PRESENTATION_COACH,
+            floorColorHex = "#94A3B8",
+            wallColorHex = "#172554",
+            accentColorHex = "#38BDF8",
+            defaultAnchor = Vec3(0f, 0f, 0.25f),
+            objects = listOf(
+                RoomObject("metrics_wall", "Analytics Dashboard", PropShape.SCREEN_DISPLAY, Vec3(-0.1f, 1.38f, -1.75f), Vec3(2.2f, 1.1f, 0.12f), "#0284C7", interactionPrompt = "Explain chart trends concisely for non-technical leaders.", standAnchor = Vec3(0.5f, 0f, -0.9f), faceYawDeg = -20f),
+                RoomObject("analyst_desk", "Analyst Workstation", PropShape.DESK, Vec3(-0.95f, 0.38f, -0.85f), Vec3(1.4f, 0.74f, 0.7f), "#334155", interactionPrompt = "Review data narrative notes.", standAnchor = Vec3(-0.55f, 0f, -0.1f), faceYawDeg = -20f),
+            ),
+        ),
+        VirtualRoom(
+            id = "software_dev_office",
+            name = "Software Engineering Office",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Standup updates, code review diplomacy & architecture storytelling",
+            recommendedMode = LearningMode.INTERVIEW_PREP,
+            floorColorHex = "#64748B",
+            wallColorHex = "#0F172A",
+            accentColorHex = "#2DD4BF",
+            defaultAnchor = Vec3(0f, 0f, 0.25f),
+            objects = listOf(
+                RoomObject("dev_desk", "Dual-Monitor Desk", PropShape.DESK, Vec3(-0.8f, 0.38f, -1.0f), Vec3(1.55f, 0.76f, 0.72f), "#1E293B", interactionPrompt = "Deliver a crisp 60-second daily standup update.", standAnchor = Vec3(-0.4f, 0f, -0.2f), faceYawDeg = -18f),
+                RoomObject("arch_board", "Architecture Board", PropShape.WHITEBOARD, Vec3(0.95f, 1.35f, -1.65f), Vec3(1.4f, 1.05f, 0.12f), "#E2E8F0", interactionPrompt = "Point to system trade-offs calmly.", standAnchor = Vec3(0.65f, 0f, -0.85f), faceYawDeg = 20f),
+            ),
+        ),
+        VirtualRoom(
+            id = "customer_service_center",
+            name = "Customer Service Center",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "De-escalation empathy, calm vocal pacing & supportive listening",
+            recommendedMode = LearningMode.CUSTOMER_CARE,
+            floorColorHex = "#CBD5E1",
+            wallColorHex = "#1E3A5F",
+            accentColorHex = "#10B981",
+            defaultAnchor = Vec3(0f, 0f, 0.25f),
+            objects = listOf(
+                RoomObject("support_desk", "Service Console", PropShape.DESK, Vec3(-0.55f, 0.38f, -0.95f), Vec3(1.5f, 0.76f, 0.72f), "#475569", interactionPrompt = "Handle a dissatisfied client calmly with caring posture.", standAnchor = Vec3(-0.25f, 0f, -0.15f), faceYawDeg = -12f),
+                RoomObject("support_chair", "Agent Chair", PropShape.CHAIR, Vec3(-0.55f, 0.26f, -0.25f), Vec3(0.56f, 0.52f, 0.56f), "#0F766E", isSittable = true, interactionPrompt = "Sit comfortably and demonstrate empathetic listening.", standAnchor = Vec3(-0.55f, 0f, -0.15f), faceYawDeg = 180f),
+            ),
+        ),
+        VirtualRoom(
+            id = "virtual_cafe",
+            name = "Virtual Networking Cafe",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Coffee chats, elevator pitches & approachable networking",
+            recommendedMode = LearningMode.FREE_CONVERSATION,
+            floorColorHex = "#C4A484",
+            wallColorHex = "#3E2723",
+            accentColorHex = "#FBBF24",
+            defaultAnchor = Vec3(0f, 0f, 0.3f),
+            objects = listOf(
+                RoomObject("cafe_table", "Bistro Table", PropShape.DESK, Vec3(-0.45f, 0.37f, -0.75f), Vec3(0.95f, 0.74f, 0.95f), "#78350F", interactionPrompt = "Share a warm 30-second elevator introduction.", standAnchor = Vec3(0.15f, 0f, -0.15f), faceYawDeg = -22f),
+                RoomObject("cafe_cup", "Espresso Cup", PropShape.COFFEE_CUP, Vec3(-0.35f, 0.82f, -0.7f), Vec3(0.14f, 0.14f, 0.14f), "#F8FAFC", isPickable = true, interactionPrompt = "Pick up the coffee cup while keeping open body language.", standAnchor = Vec3(-0.1f, 0f, -0.15f), faceYawDeg = -15f),
+                RoomObject("cafe_chair", "Cafe Chair", PropShape.CHAIR, Vec3(-1.05f, 0.25f, -0.7f), Vec3(0.5f, 0.5f, 0.5f), "#92400E", isSittable = true, interactionPrompt = "Sit at the networking table.", standAnchor = Vec3(-0.95f, 0f, -0.25f), faceYawDeg = 45f),
+            ),
+        ),
+        VirtualRoom(
+            id = "business_exhibition",
+            name = "Business Exhibition Booth",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Booth greetings, rapid product pitching & energetic gestures",
+            recommendedMode = LearningMode.PRESENTATION_COACH,
+            floorColorHex = "#64748B",
+            wallColorHex = "#1E1B4B",
+            accentColorHex = "#F59E0B",
+            defaultAnchor = Vec3(0f, 0f, 0.35f),
+            objects = listOf(
+                RoomObject("expo_counter", "Expo Counter", PropShape.STAGE_PODIUM, Vec3(-0.65f, 0.48f, -0.75f), Vec3(1.25f, 0.96f, 0.6f), "#312E81", interactionPrompt = "Greet exhibition visitors with open-palm gestures.", standAnchor = Vec3(-0.25f, 0f, 0.05f), faceYawDeg = -15f),
+                RoomObject("expo_banner", "Showcase Screen", PropShape.SCREEN_DISPLAY, Vec3(0.65f, 1.38f, -1.65f), Vec3(1.45f, 1.25f, 0.14f), "#2DD4BF", interactionPrompt = "Highlight key value propositions on the display.", standAnchor = Vec3(0.45f, 0f, -0.8f), faceYawDeg = 20f),
+            ),
+        ),
+        VirtualRoom(
+            id = "online_meeting_studio",
+            name = "Online Meeting Studio",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Camera framing, eye-line focus & remote meeting clarity",
+            recommendedMode = LearningMode.BODY_LANGUAGE_ACADEMY,
+            floorColorHex = "#475569",
+            wallColorHex = "#1E293B",
+            accentColorHex = "#38BDF8",
+            defaultAnchor = Vec3(0f, 0f, 0.2f),
+            objects = listOf(
+                RoomObject("studio_desk", "Camera Desk", PropShape.DESK, Vec3(0f, 0.38f, -0.85f), Vec3(1.55f, 0.76f, 0.72f), "#334155", interactionPrompt = "Practice looking directly at the lens with poised shoulders.", standAnchor = Vec3(0f, 0f, -0.15f), faceYawDeg = 0f),
+                RoomObject("studio_laptop", "Studio Laptop", PropShape.LAPTOP, Vec3(0f, 0.84f, -0.92f), Vec3(0.46f, 0.25f, 0.32f), "#E2E8F0", interactionPrompt = "Adjust framing distance and hand visibility.", standAnchor = Vec3(0f, 0f, -0.2f), faceYawDeg = 0f),
+            ),
+        ),
+        VirtualRoom(
+            id = "training_lab",
+            name = "Communication Training Lab",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Compare bad vs improved posture, voice pacing & lip clarity",
+            recommendedMode = LearningMode.BODY_LANGUAGE_ACADEMY,
+            floorColorHex = "#CBD5E1",
+            wallColorHex = "#0F172A",
+            accentColorHex = "#10B981",
+            defaultAnchor = Vec3(0f, 0f, 0.35f),
+            objects = listOf(
+                RoomObject("lab_board", "Feedback Board", PropShape.WHITEBOARD, Vec3(0f, 1.38f, -1.75f), Vec3(2.1f, 1.15f, 0.12f), "#F8FAFC", interactionPrompt = "Review posture metrics and contrast demos.", standAnchor = Vec3(0.45f, 0f, -0.85f), faceYawDeg = -18f),
+                RoomObject("lab_chair", "Practice Seat", PropShape.CHAIR, Vec3(-1.0f, 0.26f, -0.55f), Vec3(0.56f, 0.52f, 0.56f), "#0F766E", isSittable = true, interactionPrompt = "Compare slumped vs upright seated posture.", standAnchor = Vec3(-0.95f, 0f, -0.25f), faceYawDeg = 20f),
+            ),
+        ),
+        VirtualRoom(
+            id = "public_speaking_stage",
+            name = "Public Speaking Stage",
+            category = EnvironmentCategory.PROFESSIONAL,
+            learningFocus = "Commanding stance, projection & impactful pauses",
+            recommendedMode = LearningMode.PRESENTATION_COACH,
+            floorColorHex = "#1E293B",
+            wallColorHex = "#090D16",
+            accentColorHex = "#F59E0B",
+            defaultAnchor = Vec3(0f, 0f, 0.25f),
+            objects = listOf(
+                RoomObject("main_podium", "Center Lectern", PropShape.STAGE_PODIUM, Vec3(-0.6f, 0.56f, -0.45f), Vec3(0.65f, 1.12f, 0.5f), "#92400E", interactionPrompt = "Step up to the lectern and pause before opening.", standAnchor = Vec3(-0.25f, 0f, 0.05f), faceYawDeg = 8f),
+                RoomObject("stage_backdrop", "Stage Backdrop", PropShape.SCREEN_DISPLAY, Vec3(0.35f, 1.5f, -1.85f), Vec3(2.4f, 1.35f, 0.12f), "#0F766E", interactionPrompt = "Scan the auditorium smoothly while gesturing.", standAnchor = Vec3(0f, 0f, -0.65f), faceYawDeg = 0f),
+            ),
+        ),
+    )
+
+    fun findRoom(id: String?): VirtualRoom =
+        rooms.firstOrNull { it.id == id } ?: rooms.first { it.id == "study_room" }
+
+    fun homeRooms(): List<VirtualRoom> = rooms.filter { it.category == EnvironmentCategory.VIRTUAL_HOME }
+    fun professionalRooms(): List<VirtualRoom> = rooms.filter { it.category == EnvironmentCategory.PROFESSIONAL }
+}

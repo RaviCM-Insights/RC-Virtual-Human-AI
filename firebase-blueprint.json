@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "AcademyUserProfile": {
+      "title": "AcademyUserProfile",
+      "description": "User-scoped virtual human mentor preferences, voice/quality configuration, and routine toggles.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "selectedCharacterId": { "type": "string", "description": "Active mentor character ID (ananya, sarah, kavya)" },
+        "selectedRoomId": { "type": "string", "description": "Active 3D room or professional environment ID" },
+        "languageCode": { "type": "string", "enum": ["en-US", "mr-IN", "hi-IN"], "description": "Active language code" },
+        "graphicsQuality": { "type": "string", "enum": ["ULTRA_LOW", "LOW", "MEDIUM", "HIGH", "ULTRA"], "description": "3D rendering quality tier" },
+        "outfitMode": { "type": "string", "enum": ["PROFESSIONAL", "CASUAL"], "description": "Selected mentor outfit style" },
+        "hairstyleId": { "type": "string", "description": "Selected hairstyle identifier" },
+        "hairColorHex": { "type": "string", "description": "Hex color for procedural hair" },
+        "eyeColorHex": { "type": "string", "description": "Hex color for iris shading" },
+        "voiceStyle": { "type": "string", "description": "Selected TTS voice profile" },
+        "speakingSpeed": { "type": "number", "description": "TTS speaking rate multiplier (0.7 to 1.4)" },
+        "gestureIntensity": { "type": "number", "description": "Gesture amplitude multiplier (0.3 to 1.5)" },
+        "expressionIntensity": { "type": "number", "description": "Facial expression multiplier (0.3 to 1.3)" },
+        "routineSimulationEnabled": { "type": "boolean", "description": "Whether daily home schedule transitions are active" },
+        "slowMotionEnabled": { "type": "boolean", "description": "Whether animation playback uses slow motion" },
+        "fixedCameraEnabled": { "type": "boolean", "description": "Whether the camera stays locked on the selected preset" },
+        "cameraPreset": { "type": "string", "description": "Selected 3D camera angle preset" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "selectedCharacterId",
+        "selectedRoomId",
+        "languageCode",
+        "graphicsQuality",
+        "outfitMode",
+        "routineSimulationEnabled",
+        "createdAt"
+      ]
+    },
+    "CharacterMemory": {
+      "title": "CharacterMemory",
+      "description": "Per-character resettable learning memory and preferred coaching context.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "characterId": { "type": "string", "description": "Mentor character ID" },
+        "summary": { "type": "string", "description": "Rolling educational learning summary" },
+        "recentTopics": { "type": "array", "description": "Up to 10 recent practice topics" },
+        "preferredLanguage": { "type": "string", "enum": ["en-US", "mr-IN", "hi-IN"], "description": "Last practiced language" },
+        "interactionCount": { "type": "integer", "description": "Total completed learning interactions" },
+        "lastRoomId": { "type": "string", "description": "Last 3D environment visited with this mentor" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "characterId",
+        "summary",
+        "recentTopics",
+        "preferredLanguage",
+        "interactionCount",
+        "createdAt"
+      ]
+    },
+    "LearningSessionRecord": {
+      "title": "LearningSessionRecord",
+      "description": "Completed communication skill or Body Language Academy assessment session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "characterId": { "type": "string", "description": "Mentor character ID" },
+        "mode": { "type": "string", "description": "Learning mode or module name" },
+        "environmentId": { "type": "string", "description": "3D room or professional scenario ID" },
+        "languageCode": { "type": "string", "enum": ["en-US", "mr-IN", "hi-IN"], "description": "Session language code" },
+        "title": { "type": "string", "description": "Human-readable session summary title" },
+        "overallScore": { "type": "integer", "description": "Overall communication score (0-100)" },
+        "clarityScore": { "type": "integer", "description": "Clarity score (0-100)" },
+        "postureScore": { "type": "integer", "description": "Posture stability score (0-100)" },
+        "eyeOrientationScore": { "type": "integer", "description": "Eye orientation score (0-100)" },
+        "gestureScore": { "type": "integer", "description": "Hand gesture score (0-100)" },
+        "feedbackSummary": { "type": "string", "description": "Observable educational feedback" },
+        "turnsCount": { "type": "integer", "description": "Number of conversation or practice steps" },
+        "cameraPracticeUsed": { "type": "boolean", "description": "Whether webcam posture tracking was used" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "characterId",
+        "mode",
+        "environmentId",
+        "languageCode",
+        "title",
+        "overallScore",
+        "feedbackSummary",
+        "turnsCount",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/AcademyUserProfile" },
+      "description": "Per-user Academy settings and active virtual human customization."
+    },
+    "/users/{userId}/characterMemories/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterMemory" },
+      "description": "Per-character user-owned memory records that can be inspected or reset anytime."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LearningSessionRecord" },
+      "description": "Completed practice sessions and posture assessment progress history."
+    }
+  }
+}

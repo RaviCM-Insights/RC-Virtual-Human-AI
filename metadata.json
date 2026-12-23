@@ -1,0 +1,6 @@
+{
+  "name": "RC Academy",
+  "description": "RC Communication Skills AI Academy Pro — Interactive 3D Virtual Human Learning Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
